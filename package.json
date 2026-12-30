@@ -1,12 +1,35 @@
 {
   "name": "figma-mcp-local",
-  "version": "1.0.0",
+  "displayName": "Figma MCP Local",
+  "version": "1.1.0",
+  "publisher": "NangilJunior",
   "private": true,
-  "description": "Servidor MCP local para Figma (Antigravity e GitHub Copilot), sem dependências externas",
+  "description": "Conecta o GitHub Copilot e o Antigravity ao Figma por localhost, sem instalar Node.js",
+  "repository": { "type": "git", "url": "https://github.com/NangilJunior/figma-mcp-local.git" },
   "type": "module",
-  "engines": { "node": ">=18" },
+  "main": "./extension.cjs",
+  "engines": { "node": ">=18", "vscode": "^1.90.0" },
+  "categories": ["AI", "Other"],
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "mcpServerDefinitionProviders": [{ "id": "figma-local", "label": "Figma Local" }],
+    "commands": [
+      { "command": "figmaMcp.menu", "title": "Configurar", "category": "Figma MCP" },
+      { "command": "figmaMcp.openPlugin", "title": "Abrir plugin do Figma", "category": "Figma MCP" },
+      { "command": "figmaMcp.copyCode", "title": "Copiar código de pareamento", "category": "Figma MCP" },
+      { "command": "figmaMcp.configureAntigravity", "title": "Configurar Antigravity", "category": "Figma MCP" }
+    ],
+    "configuration": {
+      "title": "Figma MCP Local",
+      "properties": {
+        "figmaMcp.readOnly": { "type": "boolean", "default": false, "scope": "machine", "description": "Impede a IA de editar o Figma. Recarregue a janela após mudar." }
+      }
+    }
+  },
   "scripts": {
     "setup": "node setup.mjs",
-    "test": "node --test test/e2e.test.mjs"
+    "test": "node --test test/e2e.test.mjs",
+    "package": "npx --yes @vscode/vsce package --no-dependencies --skip-license -o figma-mcp-local.vsix"
   }
 }

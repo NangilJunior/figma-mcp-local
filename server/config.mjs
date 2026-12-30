@@ -5,7 +5,7 @@ import path from 'node:path';
 
 export const PORT = Number(process.env.FIGMA_MCP_PORT) || 38917;
 export const READ_ONLY = /^(1|true)$/i.test(process.env.FIGMA_MCP_READONLY || '');
-const HOME = process.env.FIGMA_MCP_HOME || path.join(os.homedir(), '.figma-mcp-local');
+export const HOME = process.env.FIGMA_MCP_HOME || path.join(os.homedir(), '.figma-mcp-local');
 
 /** Código de pareamento, criado uma única vez e compartilhado por todos os processos do usuário. */
 export function getToken() {

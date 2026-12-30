@@ -17,7 +17,7 @@
   <div style="flex:1;min-width:0">
     <label for="token">Código de pareamento</label>
     <div style="display:flex;gap:8px">
-      <input id="token" type="password" autocomplete="off" placeholder="Exibido por: node setup.mjs">
+      <input id="token" type="password" autocomplete="off" placeholder="Cole aqui">
       <button type="submit">Conectar</button>
     </div>
   </div>
@@ -38,7 +38,7 @@
   }
   async function loop() {
     var me = ++run;
-    if (!token) return show('Falta o código', 'Rode "node setup.mjs" no terminal e cole o código abaixo.');
+    if (!token) return show('Falta o código', 'No VS Code, clique em "Figma" na barra inferior, copie o código e cole abaixo.');
     show('Conectando', '');
     var first = true;
     while (me === run) {
@@ -52,7 +52,7 @@
         }
         var res = await pending;
         if (me !== run) return;
-        if (res.status === 401) return show('Código incorreto', 'Confira o código exibido por "node setup.mjs".');
+        if (res.status === 401) return show('Código incorreto', 'Copie o código de novo pelo item "Figma" na barra inferior do VS Code.');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         var data = await res.json();
         (data.commands || []).forEach(function (c) { parent.postMessage({ pluginMessage: { type: 'command', command: c } }, '*'); });

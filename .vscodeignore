@@ -1,0 +1,6 @@
+**
+!extension.cjs
+!package.json
+!README.md
+!server/**
+!plugin/**

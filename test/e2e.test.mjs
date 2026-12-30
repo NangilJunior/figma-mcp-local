@@ -207,6 +207,17 @@ test('rejeita código errado, sites e Host forjado', async () => {
   assert.equal(await status({ authorization, host: 'evil.com' }), 403);
 });
 
+test('MCP por HTTP: chamada, notificação, método e autenticação', async () => {
+  const post = (body, h = {}, method = 'POST') => fetch(`http://127.0.0.1:${PORT}/mcp`, { method, headers: { authorization: `Bearer ${TOKEN}`, ...h }, body: body && JSON.stringify(body) });
+  const init = await (await post({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })).json();
+  assert.equal(init.result.protocolVersion, '2025-06-18');
+  assert.equal((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
+  const r = await (await post({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_document' } })).json();
+  assert.equal(JSON.parse(r.result.content[0].text).name, 'App');
+  assert.equal((await post(undefined, {}, 'GET')).status, 405);
+  assert.equal((await post({}, { authorization: 'x' })).status, 401);
+});
+
 test('modo somente leitura esconde a escrita', async () => {
   const ro = client({ FIGMA_MCP_READONLY: '1' });
   const names = (await ro.rpc('tools/list')).result.tools.map((t) => t.name);

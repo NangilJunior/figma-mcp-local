@@ -14,7 +14,20 @@ Copilot ─────┘
 
 **O que continua indo para fora:** o Figma precisa acessar os próprios servidores para abrir arquivos, e o conteúdo lido pelas ferramentas é enviado ao modelo de IA da sua IDE (Google ou GitHub). Confirme se a política da empresa permite isso.
 
-## Instalação
+## Instalação pela extensão (sem Node.js)
+
+A extensão usa o Node embutido no editor.
+
+1. Baixe [`figma-mcp-local.vsix`](https://github.com/NangilJunior/figma-mcp-local/raw/main/figma-mcp-local.vsix).
+2. No VS Code: Extensões > menu `...` > **Install from VSIX...** e escolha o arquivo.
+3. Clique em **Figma** na barra inferior e em **1. Abrir plugin do Figma**. O caminho do `manifest.json` é copiado.
+4. No **Figma Desktop**, abra um arquivo: `Plugins > Development > Import plugin from manifest...` e cole esse caminho.
+5. De volta ao VS Code: **Figma > 2. Copiar código de pareamento**. Rode o plugin **MCP Local** no Figma e cole o código.
+6. Para o **Antigravity**, instale nele o mesmo `.vsix`, use **3. Configurar Antigravity** e reinicie-o.
+
+O editor com a extensão precisa ficar aberto durante o uso. Para bloquear edições, ative `figmaMcp.readOnly`.
+
+## Instalação com Node.js (alternativa)
 
 1. Extraia o zip em um local fixo, ex.: `C:\Users\SEU_USUARIO\figma-mcp-local`. Não rode de dentro do zip.
 2. Dê dois cliques em `instalar-windows.bat`. Se arquivos `.bat` forem bloqueados, abra o terminal na pasta e rode:
@@ -60,4 +73,4 @@ O servidor escuta só em `127.0.0.1`, exige o código de pareamento (salvo em `.
 
 ## Testes
 
-`npm test` executa o servidor e o código real do plugin contra uma API do Figma simulada.
+`npm test` (requer Node.js) executa o servidor e o código real do plugin contra uma API do Figma simulada.

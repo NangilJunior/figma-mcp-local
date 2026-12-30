@@ -28,7 +28,19 @@ export class Hub {
     this.timer.unref();
   }
 
+  /** Libera a porta para que outra janela ou IDE assuma. */
+  stop() {
+    clearInterval(this.timer);
+    this.stopped = true;
+    for (const s of [...this.sessions.values()]) this.drop(s);
+    const s = this.server;
+    this.server = null;
+    if (!s) return Promise.resolve();
+    return new Promise((r) => { s.close(() => r()); s.closeAllConnections(); });
+  }
+
   tryListen() {
+    if (this.stopped) return Promise.resolve(false);
     if (this.server) return Promise.resolve(true);
     return (this.listening ??= new Promise((resolve) => {
       const s = http.createServer((q, r) => this.handle(q, r).catch((e) => {
@@ -185,6 +197,12 @@ export class Hub {
     if (req.method !== 'POST') return this.json(res, 405, { error: 'Use POST' });
 
     const body = await readJson(req);
+    if (req.url === '/mcp' && this.mcp) { // MCP Streamable HTTP, sem estado
+      const reply = await this.mcp(body);
+      if (reply) return this.json(res, 200, reply);
+      res.writeHead(202);
+      return res.end();
+    }
     if (req.url === '/poll') return this.poll(body, res);
     if (req.url === '/result') return this.result(body, res);
     if (req.url === '/rpc') {
