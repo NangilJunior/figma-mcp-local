@@ -1,0 +1,12 @@
+{
+  "name": "figma-mcp-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor MCP local para Figma (Antigravity e GitHub Copilot), sem dependências externas",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "test": "node --test test/e2e.test.mjs"
+  }
+}

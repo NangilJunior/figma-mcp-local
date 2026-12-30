@@ -1,0 +1,4 @@
+figma-mcp-local-windows.zip
+*.log
+node/
+node_modules/

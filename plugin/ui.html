@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<style>
+  body { font: 12px/1.45 Inter, system-ui, sans-serif; margin: 0; padding: 16px; color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff); }
+  #status { font-weight: 600; font-size: 13px; }
+  #detail { margin: 4px 0 12px; color: var(--figma-color-text-secondary, #666); min-height: 34px; overflow-wrap: anywhere; }
+  label { display: block; margin-bottom: 4px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--figma-color-border, #ccc); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+  button { padding: 6px 12px; border: 0; border-radius: 6px; background: var(--figma-color-bg-brand, #0d99ff); color: var(--figma-color-text-onbrand, #fff); font: inherit; cursor: pointer; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--figma-color-border-selected, #0d99ff); outline-offset: 1px; }
+</style>
+<div id="status" role="status">Iniciando</div>
+<div id="detail"></div>
+<form id="form">
+  <div style="flex:1;min-width:0">
+    <label for="token">Código de pareamento</label>
+    <div style="display:flex;gap:8px">
+      <input id="token" type="password" autocomplete="off" placeholder="Exibido por: node setup.mjs">
+      <button type="submit">Conectar</button>
+    </div>
+  </div>
+</form>
+<script>
+  var BASE = 'http://localhost:38917';
+  var session = Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  var token = '', info = {}, run = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function show(title, detail) { $('status').textContent = title; $('detail').textContent = detail || ''; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function post(path, body) {
+    return fetch(BASE + path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+      body: JSON.stringify(Object.assign({ session: session }, body))
+    });
+  }
+  async function loop() {
+    var me = ++run;
+    if (!token) return show('Falta o código', 'Rode "node setup.mjs" no terminal e cole o código abaixo.');
+    show('Conectando', '');
+    var first = true;
+    while (me === run) {
+      try {
+        // O primeiro poll serve só para validar o código; os seguintes ficam abertos aguardando comandos.
+        var pending = post('/poll', info);
+        if (first) {
+          var quick = await Promise.race([pending, sleep(1200)]);
+          if (me !== run) return;
+          if (!quick || quick.ok) { first = false; show('Conectado', (info.file || '') + '. Deixe esta janela aberta enquanto usa a IDE.'); }
+        }
+        var res = await pending;
+        if (me !== run) return;
+        if (res.status === 401) return show('Código incorreto', 'Confira o código exibido por "node setup.mjs".');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        (data.commands || []).forEach(function (c) { parent.postMessage({ pluginMessage: { type: 'command', command: c } }, '*'); });
+      } catch (e) {
+        if (me !== run) return;
+        first = true;
+        show('Aguardando a IDE', 'O servidor MCP não respondeu em ' + BASE + '. Abra o Antigravity ou o VS Code com o MCP ativo.');
+        await sleep(1500);
+      }
+    }
+  }
+  window.onmessage = async function (ev) {
+    var m = ev.data && ev.data.pluginMessage;
+    if (!m) return;
+    if (m.type === 'init') { info = m.info; token = m.token || ''; $('token').value = token; loop(); }
+    if (m.type === 'info') info = m.info;
+    if (m.type === 'result') {
+      try { await post('/result', { id: m.id, result: m.result, error: m.error }); }
+      catch (e) { show('Falha ao responder', String(e)); }
+    }
+  };
+  $('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    token = $('token').value.trim();
+    parent.postMessage({ pluginMessage: { type: 'token', token: token } }, '*');
+    loop();
+  };
+  parent.postMessage({ pluginMessage: { type: 'ready' } }, '*');
+</script>
+</html>

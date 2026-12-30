@@ -1,0 +1,15 @@
+{
+  "name": "MCP Local",
+  "id": "figma-mcp-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "dev"],
+  "capabilities": ["inspect"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:38917"],
+    "reasoning": "Conecta apenas ao servidor MCP que roda nesta máquina."
+  }
+}
